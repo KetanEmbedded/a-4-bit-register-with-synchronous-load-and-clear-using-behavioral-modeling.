@@ -1,0 +1,73 @@
+module tb_reg4_sync_load_clear;
+    reg clk;
+    reg load;
+    reg clear;
+    reg [3:0] d;
+    wire [3:0] q;
+
+    // Instantiate DUT
+    reg4_sync_load_clear dut (
+        .clk(clk),
+        .load(load),
+        .clear(clear),
+        .d(d),
+        .q(q)
+    );
+
+    // Clock generation: 10 ns period
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk; // period = 10ns
+    end
+
+    initial begin
+        // initialize
+        load  = 0;
+        clear = 0;
+        d     = 4'b0000;
+
+        // Wait a little then apply stimuli
+        #12; // wait into a clock region
+
+        // 1) Load 1010
+        d = 4'b1010;
+        load = 1;
+        #10; // one clock edge (at posedge) will capture d
+        load = 0;
+        #10;
+
+        // 2) Change d but don't load (should hold)
+        d = 4'b0101;
+        #20;
+
+        // 3) Synchronous clear asserted at a clock edge
+        clear = 1;
+        #10; // on next posedge q -> 0000
+        clear = 0;
+        #10;
+
+        // 4) Load new value 1111
+        d = 4'b1111;
+        load = 1;
+        #10;
+        load = 0;
+        #20;
+
+        // 5) Assert load and clear together (clear has priority)
+        d = 4'b0011;
+        load = 1;
+        clear = 1;
+        #10; // posedge: clear -> 0000
+        load = 0;
+        clear = 0;
+        #20;
+
+        $finish;
+    end
+
+    // Optional: display transitions
+    initial begin
+        $display("time clk load clear d q");
+        $monitor("%4t %b   %b    %b   %b %b", $time, clk, load, clear, d, q);
+    end
+endmodule

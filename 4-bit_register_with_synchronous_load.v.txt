@@ -1,0 +1,30 @@
+// 4-bit register with synchronous load and synchronous clear
+// Active-high synchronous clear.
+//
+// Inputs:
+//   clk   : clock (rising-edge triggered)
+//   load  : when 1 on rising edge, next Q <= D
+//   clear : when 1 on rising edge, Q <= 0 (takes priority over load)
+//   d[3:0]: data input
+// Output:
+//   q[3:0]: registered output
+
+module reg4_sync_load_clear (
+    input  wire        clk,
+    input  wire        load,
+    input  wire        clear,
+    input  wire [3:0]  d,
+    output reg  [3:0]  q
+);
+
+    // Behavioral always block triggered on rising edge of clock
+    always @(posedge clk) begin
+        if (clear)         // synchronous clear has highest priority
+            q <= 4'b0000;
+        else if (load)     // load new data on clock edge
+            q <= d;
+        else               // hold current value
+            q <= q;
+    end
+
+endmodule
