@@ -82,8 +82,8 @@ Functional verification of all cases:
 ---
 
 ## 📌 Author
-Developed by *[Your Name]*  
-📧 Feel free to connect on [LinkedIn](https://www.linkedin.com/)  
+Developed by *[Ketan joshi]*  
 
 ---
+
 
